@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Birthday Afira! 🎂</title>
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;700&family=Cinzel+Decorative:wght@400;700&family=Quicksand:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --pink: #ff69b4;
+    --hot: #ff1493;
+    --gold: #ffd700;
+    --purple: #c084fc;
+    --cyan: #22d3ee;
+    --rose: #fb7185;
+    --bg: #060010;
+    --card: rgba(255,255,255,0.04);
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    background: var(--bg);
+    font-family: 'Quicksand', sans-serif;
+    overflow: hidden;
+    width: 100vw; height: 100vh;
+    cursor: crosshair;
+    user-select: none;
+  }
+
+  canvas { position: fixed; top:0; left:0; pointer-events:none; }
+  #neuronCanvas { z-index: 1; }
+  #fwCanvas     { z-index: 2; }
+
+  .screen {
+    position: fixed; inset: 0;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    z-index: 10;
+    transition: opacity 0.8s ease;
+  }
+
+  /* ═══ WAIT SCREEN ═══ */
+  #waitScreen { background: radial-gradient(ellipse at 50% 40%, rgba(100,0,160,0.25) 0%, rgba(6,0,16,0.9) 70%); }
+
+  .wait-card {
+    text-align: center;
+    padding: 52px 64px;
+    background: var(--card);
+    border: 1px solid rgba(255,105,180,0.25);
+    border-radius: 32px;
+    backdrop-filter: blur(14px);
+    box-shadow: 0 0 80px rgba(255,20,147,0.15), inset 0 0 40px rgba(255,20,147,0.03);
+    max-width: 640px; width: 92vw;
+    animation: floatCard 4s ease-in-out infinite;
+  }
+  @keyframes floatCard { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-12px)} }
+
+  .wait-emoji { font-size: 80px; display: block; margin-bottom: 18px; animation: spinBounce 3s ease-in-out infinite; }
+  @keyframes spinBounce { 0%,100%{transform:rotate(-8deg) scale(1)} 50%{transform:rotate(8deg) scale(1.08)} }
+
+  .wait-brand {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(1rem, 4vw, 1.9rem);
+    background: linear-gradient(135deg, var(--pink), var(--hot), var(--purple));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    letter-spacing: 3px; margin-bottom: 6px;
+  }
+  .wait-name {
+    font-family: 'Dancing Script', cursive;
+    font-size: clamp(3rem, 10vw, 5rem);
+    color: var(--pink);
+    text-shadow: 0 0 40px rgba(255,105,180,0.8);
+    animation: namePulse 2s ease-in-out infinite;
+    line-height: 1;
+  }
+  @keyframes namePulse { 0%,100%{text-shadow:0 0 30px rgba(255,105,180,0.7)} 50%{text-shadow:0 0 60px rgba(255,105,180,1), 0 0 100px rgba(255,20,147,0.5)} }
+
+  .wait-msg {
+    font-size: clamp(0.85rem, 2.5vw, 1rem);
+    color: rgba(255,255,255,0.55);
+    line-height: 2; margin: 20px 0;
+    font-weight: 300;
+  }
+  .wait-msg strong { color: var(--pink); font-weight: 700; }
+
+  .wait-date-label {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 0.8rem; letter-spacing: 4px;
+    color: var(--purple); margin-bottom: 16px;
+    text-transform: uppercase;
+  }
+
+  .countdown {
+    display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;
+    margin-bottom: 24px;
+  }
+  .count-box {
+    background: rgba(255,20,147,0.08);
+    border: 1px solid rgba(255,20,147,0.35);
+    border-radius: 18px; padding: 14px 18px;
+    min-width: 72px; text-align: center;
+    position: relative; overflow: hidden;
+  }
+  .count-box::before {
+    content:''; position:absolute; inset:0;
+    background: linear-gradient(135deg, rgba(255,105,180,0.1), transparent);
+  }
+  .count-num {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(1.6rem, 5vw, 2.4rem);
+    color: var(--pink);
+    text-shadow: 0 0 20px rgba(255,105,180,0.9);
+    display: block; line-height: 1;
+  }
+  .count-label {
+    font-size: 0.6rem; color: rgba(255,255,255,0.35);
+    text-transform: uppercase; letter-spacing: 2px; margin-top: 4px;
+  }
+
+  .wait-blink {
+    font-size: 0.8rem; color: rgba(255,255,255,0.2);
+    animation: blink 2.5s ease-in-out infinite;
+    letter-spacing: 1px;
+  }
+  @keyframes blink { 0%,100%{opacity:0.2} 50%{opacity:0.6} }
+
+  /* ═══ BIRTHDAY SCREEN ═══ */
+  #bdayScreen { pointer-events: all; display: none; }
+
+  .bday-header {
+    position: fixed; top: 0; left:0; right:0;
+    text-align: center; padding: 14px 10px 0;
+    pointer-events: none; z-index: 15;
+  }
+  .bday-title {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(1rem, 3.5vw, 2rem);
+    background: linear-gradient(90deg, var(--pink), var(--gold), var(--purple), var(--cyan), var(--pink));
+    background-size: 300%; -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    animation: shimmer 4s linear infinite; letter-spacing: 3px;
+  }
+  .bday-name {
+    font-family: 'Dancing Script', cursive;
+    font-size: clamp(1.6rem, 5vw, 3rem);
+    color: var(--gold);
+    text-shadow: 0 0 30px rgba(255,215,0,0.8);
+    line-height: 1;
+  }
+  .bday-hint {
+    font-size: 0.72rem; color: rgba(255,255,255,0.25);
+    margin-top: 3px; letter-spacing: 1px;
+  }
+  @keyframes shimmer { 0%{background-position:0%} 100%{background-position:300%} }
+
+  /* PROGRESS */
+  .prog-wrap {
+    position: fixed; bottom: 90px; left: 50%;
+    transform: translateX(-50%);
+    width: min(500px, 90vw);
+    z-index: 20; text-align: center;
+    pointer-events: none;
+  }
+  .prog-label {
+    font-size: 0.72rem; color: rgba(255,255,255,0.3);
+    letter-spacing: 2px; text-transform: uppercase; margin-bottom: 6px;
+  }
+  .prog-bar-bg {
+    height: 6px; background: rgba(255,255,255,0.06);
+    border-radius: 99px; overflow: hidden;
+  }
+  .prog-bar-fill {
+    height: 100%; width: 0%;
+    background: linear-gradient(90deg, var(--pink), var(--purple), var(--gold));
+    border-radius: 99px; transition: width 0.5s ease;
+    box-shadow: 0 0 14px rgba(255,105,180,0.7);
+  }
+
+  /* TASK BUTTONS */
+  .tasks-hud {
+    position: fixed; bottom: 20px; left: 50%;
+    transform: translateX(-50%);
+    display: flex; gap: 8px; flex-wrap: wrap;
+    justify-content: center; z-index: 20;
+    width: min(700px, 96vw);
+  }
+  .tbtn {
+    background: rgba(255,255,255,0.05);
+    border: 1.5px solid rgba(255,255,255,0.15);
+    border-radius: 50px; padding: 9px 18px;
+    color: rgba(255,255,255,0.6);
+    font-family: 'Quicksand', sans-serif;
+    font-size: 0.82rem; font-weight: 600;
+    cursor: pointer; transition: all 0.3s ease;
+    display: flex; align-items: center; gap: 6px;
+    backdrop-filter: blur(10px);
+  }
+  .tbtn:hover:not(.done) {
+    background: rgba(255,105,180,0.18);
+    border-color: var(--pink); color: #fff;
+    transform: translateY(-4px);
+    box-shadow: 0 8px 24px rgba(255,105,180,0.3);
+  }
+  .tbtn.done {
+    background: rgba(74,222,128,0.12);
+    border-color: #4ade80; color: #4ade80;
+    cursor: default; transform: none;
+  }
+  .tbtn .t-done-icon { display:none; }
+  .tbtn.done .t-done-icon { display:inline; }
+  .tbtn.done .t-main-icon { display:none; }
+
+  /* ═══ OVERLAYS ═══ */
+  .overlay {
+    position: fixed; inset: 0; z-index: 25;
+    display: none; align-items: center; justify-content: center;
+    background: rgba(6,0,16,0.75); backdrop-filter: blur(6px);
+  }
+  .overlay.open { display: flex; }
+  .ocard {
+    background: rgba(12,0,28,0.92);
+    border: 1px solid rgba(255,105,180,0.3);
+    border-radius: 26px; padding: 38px 48px;
+    text-align: center; max-width: 92vw; width: 520px;
+    box-shadow: 0 0 80px rgba(255,20,147,0.18);
+    position: relative; animation: cardIn 0.35s cubic-bezier(.34,1.56,.64,1);
+  }
+  @keyframes cardIn { from{transform:scale(0.7) translateY(30px);opacity:0} to{transform:scale(1) translateY(0);opacity:1} }
+  .ocard h2 {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(1.1rem, 3vw, 1.5rem);
+    color: var(--pink); margin-bottom: 6px;
+  }
+  .ocard p { color: rgba(255,255,255,0.45); font-size: 0.88rem; margin-bottom: 22px; }
+  .close-btn {
+    position: absolute; top: 14px; right: 18px;
+    color: rgba(255,255,255,0.25); cursor: pointer;
+    font-size: 1.5rem; transition: color 0.2s; line-height:1;
+    background:none; border:none; font-family:sans-serif;
+  }
+  .close-btn:hover { color: var(--pink); }
+
+  /* BALLOONS */
+  .balloon-grid { display: flex; gap: 24px; justify-content: center; flex-wrap: wrap; }
+  .balloon {
+    font-size: 62px; cursor: pointer;
+    animation: balloonFloat 3s ease-in-out infinite;
+    transition: transform 0.1s; display: inline-block;
+    filter: drop-shadow(0 0 8px rgba(255,105,180,0.5));
+  }
+  .balloon:nth-child(2){animation-delay:0.4s}
+  .balloon:nth-child(3){animation-delay:0.8s}
+  .balloon:nth-child(4){animation-delay:1.2s}
+  .balloon:nth-child(5){animation-delay:1.6s}
+  .balloon:hover:not(.popped) { transform: scale(1.15); }
+  .balloon.popped { animation: popIt 0.35s forwards; pointer-events:none; }
+  @keyframes balloonFloat { 0%,100%{transform:translateY(0) rotate(-4deg)} 50%{transform:translateY(-22px) rotate(4deg)} }
+  @keyframes popIt { 0%{transform:scale(1);opacity:1} 50%{transform:scale(2.5);opacity:0.4} 100%{transform:scale(0);opacity:0} }
+
+  /* CANDLES */
+  .candles-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 12px; }
+  .candle {
+    font-size: 42px; cursor: pointer;
+    animation: flicker 0.5s ease-in-out infinite alternate;
+    transition: all 0.2s;
+    filter: drop-shadow(0 0 10px rgba(255,200,0,0.7));
+  }
+  .candle:hover:not(.out) { transform: scale(1.2); }
+  .candle.out { animation: none; filter: grayscale(1); opacity: 0.35; cursor: default; }
+  @keyframes flicker { from{transform:scale(1) rotate(-2deg)} to{transform:scale(1.04) rotate(2deg)} }
+
+  /* GIFT */
+  .gift-emoji {
+    font-size: 110px; cursor: pointer;
+    animation: giftBounce 2s ease-in-out infinite;
+    display: inline-block; transition: transform 0.3s;
+    filter: drop-shadow(0 0 20px rgba(255,215,0,0.5));
+  }
+  .gift-emoji:hover:not(.opened) { transform: scale(1.1) rotate(-5deg); }
+  .gift-emoji.opened { animation: giftOpen 0.6s cubic-bezier(.34,1.56,.64,1) forwards; }
+  @keyframes giftBounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-16px)} }
+  @keyframes giftOpen { 0%{transform:scale(1) rotate(0)} 40%{transform:scale(1.5) rotate(-12deg)} 70%{transform:scale(0.9) rotate(6deg)} 100%{transform:scale(1) rotate(0)} }
+  .gift-msg {
+    display: none; margin-top: 20px;
+    font-family: 'Dancing Script', cursive;
+    font-size: clamp(1rem, 3vw, 1.4rem);
+    color: var(--gold); line-height: 1.8;
+    text-shadow: 0 0 20px rgba(255,215,0,0.5);
+    animation: fadeUp 1s ease;
+  }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+
+  /* STAR */
+  .star-arena {
+    width: 100%; height: 220px; position: relative;
+    background: rgba(255,255,255,0.02); border-radius: 16px;
+    overflow: hidden; border: 1px solid rgba(255,255,255,0.06);
+    cursor: default;
+  }
+  .shooting-star {
+    position: absolute; font-size: 38px; cursor: pointer;
+    transition: none;
+    filter: drop-shadow(0 0 12px var(--gold));
+    z-index: 5;
+  }
+  .star-hint {
+    position: absolute; top:50%; left:50%;
+    transform: translate(-50%,-50%);
+    color: rgba(255,255,255,0.25); font-size: 0.88rem;
+    text-align: center; pointer-events: none;
+  }
+
+  /* SONG */
+  .song-icon {
+    font-size: 90px; cursor: pointer; display: inline-block;
+    transition: transform 0.3s;
+    filter: drop-shadow(0 0 16px rgba(192,132,252,0.7));
+  }
+  .song-icon:hover { transform: scale(1.12); }
+  .song-icon.playing { animation: spin 0.4s linear infinite; }
+  @keyframes spin { to{transform:rotate(360deg)} }
+  .song-prog-bg {
+    height: 10px; background: rgba(255,255,255,0.08);
+    border-radius: 99px; overflow: hidden; margin-top: 20px;
+  }
+  .song-prog-fill {
+    height:100%; width:0%;
+    background: linear-gradient(90deg, var(--pink), var(--purple));
+    border-radius:99px; transition:width 0.1s linear;
+    box-shadow: 0 0 10px rgba(192,132,252,0.6);
+  }
+  .song-notes { font-size: 1.5rem; letter-spacing: 8px; min-height: 36px; margin-top: 12px; }
+  .song-status { color: rgba(255,255,255,0.35); font-size: 0.82rem; margin-top: 8px; }
+
+  /* ═══ THANK YOU SCREEN ═══ */
+  #tyScreen {
+    display: none;
+    background: radial-gradient(ellipse at 50% 50%, rgba(120,0,180,0.4) 0%, rgba(6,0,16,0.97) 70%);
+    z-index: 30; pointer-events: all;
+  }
+  .ty-card {
+    text-align: center; padding: 60px 70px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,215,0,0.25);
+    border-radius: 36px; max-width: 680px; width: 92vw;
+    box-shadow: 0 0 120px rgba(255,215,0,0.12), inset 0 0 60px rgba(255,20,147,0.03);
+    animation: cardIn 0.6s cubic-bezier(.34,1.56,.64,1);
+  }
+  .ty-big-emoji { font-size: 90px; display:block; margin-bottom: 20px; animation: spinBounce 2s ease-in-out infinite; }
+  .ty-title {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(1.4rem, 4vw, 2.6rem);
+    background: linear-gradient(135deg, var(--gold), var(--pink), var(--purple), var(--gold));
+    background-size: 300%; -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+    animation: shimmer 3s linear infinite; margin-bottom: 16px;
+  }
+  .ty-msg {
+    font-family: 'Dancing Script', cursive;
+    font-size: clamp(1.1rem, 3vw, 1.7rem);
+    color: var(--pink);
+    text-shadow: 0 0 20px rgba(255,105,180,0.5);
+    line-height: 1.9; margin-bottom: 20px;
+  }
+  .ty-hearts { font-size: 1.8rem; letter-spacing: 6px; animation: namePulse 1.5s ease-in-out infinite; margin-bottom: 28px; }
+  .ty-bye {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(1.2rem, 3.5vw, 2rem);
+    background: linear-gradient(90deg, var(--cyan), var(--gold));
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+    animation: shimmer 2s linear infinite;
+  }
+
+  /* FLOATING PARTICLES */
+  .particle {
+    position: fixed; pointer-events:none; z-index:5;
+    animation: particleDrift linear infinite;
+    font-size: 18px; opacity: 0.4;
+  }
+  @keyframes particleDrift {
+    0%{transform:translateY(100vh) rotate(0deg);opacity:0}
+    10%{opacity:0.5}
+    90%{opacity:0.3}
+    100%{transform:translateY(-10vh) rotate(720deg);opacity:0}
+  }
+
+  /* BURST TEXT */
+  .burst {
+    position: fixed; pointer-events:none; z-index: 50;
+    font-family: 'Dancing Script', cursive;
+    font-size: 1.4rem; color: var(--gold);
+    text-shadow: 0 0 12px rgba(255,215,0,0.9);
+    animation: burstUp 1.4s ease forwards;
+    font-weight: 700;
+  }
+  @keyframes burstUp { 0%{opacity:1;transform:translateY(0) scale(0.8)} 100%{opacity:0;transform:translateY(-90px) scale(1.3)} }
+
+  /* CLICK RIPPLE */
+  .ripple {
+    position:fixed; border-radius:50%; pointer-events:none; z-index:50;
+    transform: translate(-50%,-50%);
+    background: radial-gradient(circle, rgba(255,105,180,0.6), transparent);
+    animation: rippleOut 0.7s ease-out forwards;
+  }
+  @keyframes rippleOut { 0%{width:8px;height:8px;opacity:1} 100%{width:160px;height:160px;opacity:0} }
+
+  ::-webkit-scrollbar{width:4px}
+  ::-webkit-scrollbar-thumb{background:var(--pink);border-radius:4px}
+
+  @media(max-width:480px){
+    .wait-card,.ocard,.ty-card{padding:28px 18px}
+    .count-box{min-width:60px;padding:10px 12px}
+    .tasks-hud{gap:6px}
+    .tbtn{padding:7px 13px;font-size:0.76rem}
+  }
+</style>
+</head>
+<body>
+
+<canvas id="neuronCanvas"></canvas>
+<canvas id="fwCanvas"></canvas>
+
+<!-- ═══ WAIT SCREEN ═══ -->
+<div class="screen" id="waitScreen">
+  <div class="wait-card">
+    <span class="wait-emoji">🎂</span>
+    <div class="wait-brand">Happy Birthday</div>
+    <div class="wait-name">Afira! 🌸</div>
+    <div class="wait-msg">
+      Wait... wait... wait...<br>
+      <strong>Come Back on 29 March 2026!</strong><br>
+      Your birthday surprise is locked until then 🔒<br>
+      Be patient, that beautiful day is almost here... ✨
+    </div>
+    <div class="wait-date-label">⏳ Pakistan · Lahore Time Countdown</div>
+    <div class="countdown">
+      <div class="count-box"><span class="count-num" id="cdD">--</span><span class="count-label">Days</span></div>
+      <div class="count-box"><span class="count-num" id="cdH">--</span><span class="count-label">Hours</span></div>
+      <div class="count-box"><span class="count-num" id="cdM">--</span><span class="count-label">Mins</span></div>
+      <div class="count-box"><span class="count-num" id="cdS">--</span><span class="count-label">Secs</span></div>
+    </div>
+    <div class="wait-blink">✨ This link will automatically unlock on 29 March at midnight PKT ✨</div>
+  </div>
+</div>
+
+<!-- ═══ BIRTHDAY SCREEN ═══ -->
+<div class="screen" id="bdayScreen">
+  <div class="bday-header">
+    <div class="bday-title">🎉 HAPPY BIRTHDAY 🎉</div>
+    <div class="bday-name">Afira — My Dearest Best Friend! 💖</div>
+    <div class="bday-hint">Click anywhere for fireworks 🎆 &nbsp;·&nbsp; Complete all 5 tasks below ⬇️</div>
+  </div>
+
+  <div class="prog-wrap">
+    <div class="prog-label" id="progLabel">0 / 5 Tasks Complete</div>
+    <div class="prog-bar-bg"><div class="prog-bar-fill" id="progFill"></div></div>
+  </div>
+
+  <div class="tasks-hud">
+    <button class="tbtn" id="tbtn0" onclick="openOverlay('ov0'); initBalloons()">
+      <span class="t-main-icon">🎈</span>
+      <span class="t-done-icon">✅</span>
+      Pop Balloons
+    </button>
+    <button class="tbtn" id="tbtn1" onclick="openOverlay('ov1'); initCandles()">
+      <span class="t-main-icon">🕯️</span>
+      <span class="t-done-icon">✅</span>
+      Blow Candles
+    </button>
+    <button class="tbtn" id="tbtn2" onclick="openOverlay('ov2')">
+      <span class="t-main-icon">🎁</span>
+      <span class="t-done-icon">✅</span>
+      Open Gift
+    </button>
+    <button class="tbtn" id="tbtn3" onclick="openOverlay('ov3'); initStar()">
+      <span class="t-main-icon">💫</span>
+      <span class="t-done-icon">✅</span>
+      Catch a Star
+    </button>
+    <button class="tbtn" id="tbtn4" onclick="openOverlay('ov4')">
+      <span class="t-main-icon">🎵</span>
+      <span class="t-done-icon">✅</span>
+      Play Song
+    </button>
+  </div>
+</div>
+
+<!-- ═══ OVERLAYS ═══ -->
+
+<!-- 0: BALLOONS -->
+<div class="overlay" id="ov0">
+  <div class="ocard">
+    <button class="close-btn" onclick="closeOverlay('ov0')">✕</button>
+    <h2>🎈 Pop All the Balloons!</h2>
+    <p>Click each balloon to pop it — <span id="bCount">0</span>/5 popped</p>
+    <div class="balloon-grid" id="balloonGrid"></div>
+  </div>
+</div>
+
+<!-- 1: CANDLES -->
+<div class="overlay" id="ov1">
+  <div class="ocard">
+    <button class="close-btn" onclick="closeOverlay('ov1')">✕</button>
+    <h2>🎂 Blow Out the Candles!</h2>
+    <p>Click each candle to blow it out — <span id="cCount">0</span>/6 done</p>
+    <div class="candles-row" id="candleRow"></div>
+    <div style="font-size:72px;margin-top:8px">🎂</div>
+  </div>
+</div>
+
+<!-- 2: GIFT -->
+<div class="overlay" id="ov2">
+  <div class="ocard">
+    <button class="close-btn" onclick="closeOverlay('ov2')">✕</button>
+    <h2>🎁 Open Your Birthday Gift!</h2>
+    <p>Click the gift — something very special is inside!</p>
+    <div class="gift-emoji" id="giftEmoji" onclick="openGift()">🎁</div>
+    <div class="gift-msg" id="giftMsg">
+      💌 Dear Afira,<br>
+      You are not just my best friend —<br>
+      you are one of Allah's greatest gifts to me. 🌸<br>
+      Your kindness, your smile, your pure heart —<br>
+      may Allah bless you in this life and the next. 🤲<br>
+      <span style="color:var(--purple);font-size:1rem">— Your best friend, always &amp; forever 💜</span>
+    </div>
+  </div>
+</div>
+
+<!-- 3: SHOOTING STAR -->
+<div class="overlay" id="ov3">
+  <div class="ocard">
+    <button class="close-btn" onclick="closeOverlay('ov3')">✕</button>
+    <h2>💫 Catch the Shooting Star!</h2>
+    <p id="starStatus">Click the star — it moves really fast! ⚡</p>
+    <div class="star-arena" id="starArena">
+      <div class="star-hint" id="starHint">🔭 Get ready... the star is coming!</div>
+    </div>
+    <div style="color:rgba(255,255,255,0.2);font-size:0.75rem;margin-top:10px">If you miss it, it comes back — keep trying! 🌟</div>
+  </div>
+</div>
+
+<!-- 4: BIRTHDAY SONG -->
+<div class="overlay" id="ov4">
+  <div class="ocard">
+    <button class="close-btn" onclick="closeOverlay('ov4')">✕</button>
+    <h2>🎵 Happy Birthday Song!</h2>
+    <p>Click the music note to play Happy Birthday for Afira!</p>
+    <span class="song-icon" id="songIcon" onclick="playSong()">🎵</span>
+    <div class="song-notes" id="songNotes"></div>
+    <div class="song-prog-bg"><div class="song-prog-fill" id="songFill"></div></div>
+    <div class="song-status" id="songStatus">▶ Click to start playing!</div>
+  </div>
+</div>
+
+<!-- ═══ THANK YOU SCREEN ═══ -->
+<div class="screen" id="tyScreen">
+  <div class="ty-card">
+    <span class="ty-big-emoji">🥳</span>
+    <div class="ty-title">Thank You Afira!</div>
+    <div class="ty-msg">
+      You completed all the activities! 🎊<br>
+      May you always smile like this forever 🌸<br>
+      Today is entirely yours — celebrate it!<br>
+      <strong style="color:var(--gold)">Many Many Congratulations! 🎂🎉</strong><br>
+      May Allah keep you happy always 🤲
+    </div>
+    <div class="ty-hearts">💖 💛 💜 🌸 ✨ 🎂 🎊 💝</div>
+    <div class="ty-bye">👋 Thank You &amp; Goodbye! 💕</div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════
+// PKT TIMEZONE (UTC+5) — Lahore, Pakistan
+// ══════════════════════════════════════════════════
+function getPKT() {
+  const now = new Date();
+  return new Date(now.getTime() + (now.getTimezoneOffset() + 300) * 60000);
+}
+
+function isAfterBirthday() {
+  const pkt = getPKT();
+  const bday = new Date(pkt);
+  bday.setFullYear(2026); bday.setMonth(2); bday.setDate(29);
+  bday.setHours(0, 0, 0, 0);
+  return pkt >= bday;
+}
+
+const IS_BDAY = isAfterBirthday();
+
+if (IS_BDAY) {
+  document.getElementById('waitScreen').style.display = 'none';
+  document.getElementById('bdayScreen').style.display = 'flex';
+  startBdayMode();
+} else {
+  document.getElementById('waitScreen').style.display = 'flex';
+  document.getElementById('bdayScreen').style.display = 'none';
+  startCountdown();
+}
+
+function startCountdown() {
+  function tick() {
+    const pkt = getPKT();
+    const target = new Date(pkt);
+    target.setFullYear(2026); target.setMonth(2); target.setDate(29);
+    target.setHours(0, 0, 0, 0);
+    const diff = target - pkt;
+    if (diff <= 0) { location.reload(); return; }
+    const D = Math.floor(diff / 86400000);
+    const H = Math.floor((diff % 86400000) / 3600000);
+    const M = Math.floor((diff % 3600000) / 60000);
+    const S = Math.floor((diff % 60000) / 1000);
+    document.getElementById('cdD').textContent = String(D).padStart(2,'0');
+    document.getElementById('cdH').textContent = String(H).padStart(2,'0');
+    document.getElementById('cdM').textContent = String(M).padStart(2,'0');
+    document.getElementById('cdS').textContent = String(S).padStart(2,'0');
+  }
+  tick(); setInterval(tick, 1000);
+}
+
+// ══════════════════════════════════════════════════
+// CANVAS SETUP
+// ══════════════════════════════════════════════════
+const nC = document.getElementById('neuronCanvas');
+const nX = nC.getContext('2d');
+const fC = document.getElementById('fwCanvas');
+const fX = fC.getContext('2d');
+let W, H;
+
+function resize() {
+  W = nC.width = fC.width = window.innerWidth;
+  H = nC.height = fC.height = window.innerHeight;
+}
+resize(); window.addEventListener('resize', resize);
+
+// ══════════════════════════════════════════════════
+// HEART PATH
+// ══════════════════════════════════════════════════
+function drawHeart(ctx, cx, cy, r) {
+  ctx.beginPath();
+  for (let i = 0; i <= 360; i++) {
+    const t = i * Math.PI / 180;
+    const x = cx + r * 16 * Math.pow(Math.sin(t), 3) / 17;
+    const y = cy - r * (13*Math.cos(t) - 5*Math.cos(2*t) - 2*Math.cos(3*t) - Math.cos(4*t)) / 17;
+    i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+  }
+  ctx.closePath();
+}
+
+// ══════════════════════════════════════════════════
+// NEURAL HEART NETWORK
+// ══════════════════════════════════════════════════
+const COLORS = ['#ff69b4','#ff1493','#c084fc','#f472b6','#fb7185','#a78bfa','#fbbf24','#22d3ee'];
+
+class Neuron {
+  constructor(x, y) {
+    this.x = x ?? Math.random() * W;
+    this.y = y ?? Math.random() * H;
+    this.vx = (Math.random() - 0.5) * 0.55;
+    this.vy = (Math.random() - 0.5) * 0.55;
+    this.size = 7 + Math.random() * 9;
+    this.color = COLORS[Math.floor(Math.random() * COLORS.length)];
+    this.phase = Math.random() * Math.PI * 2;
+    this.phaseSpd = 0.02 + Math.random() * 0.025;
+    this.alpha = 0.45 + Math.random() * 0.5;
+    this.firing = false; this.fireT = 0;
+  }
+  update() {
+    this.x += this.vx; this.y += this.vy;
+    if (this.x < -40 || this.x > W+40) this.vx *= -1;
+    if (this.y < -40 || this.y > H+40) this.vy *= -1;
+    this.phase += this.phaseSpd;
+    if (this.firing) { this.fireT--; if (this.fireT <= 0) this.firing = false; }
+  }
+  fire() { this.firing = true; this.fireT = 25; }
+  draw() {
+    const r = this.size * (1 + 0.15 * Math.sin(this.phase));
+    nX.save();
+    nX.shadowBlur = this.firing ? 30 : 12;
+    nX.shadowColor = this.color;
+    nX.globalAlpha = this.firing ? Math.min(1, this.alpha + 0.4) : this.alpha;
+    nX.fillStyle = this.color;
+    drawHeart(nX, this.x, this.y, r);
+    nX.fill();
+    nX.restore();
+  }
+}
+
+class Signal {
+  constructor(a, b) {
+    this.a = a; this.b = b;
+    this.t = 0; this.spd = 0.007 + Math.random() * 0.013;
+    this.color = a.color; this.done = false;
+  }
+  update() {
+    this.t += this.spd;
+    if (this.t >= 1) { this.done = true; this.b.fire(); }
+  }
+  draw() {
+    const x = this.a.x + (this.b.x - this.a.x) * this.t;
+    const y = this.a.y + (this.b.y - this.a.y) * this.t;
+    nX.save();
+    nX.shadowBlur = 18; nX.shadowColor = this.color;
+    nX.globalAlpha = 0.9; nX.fillStyle = this.color;
+    nX.beginPath(); nX.arc(x, y, 4.5, 0, Math.PI*2); nX.fill();
+    nX.restore();
+  }
+}
+
+let neurons = [], signals = [];
+for (let i = 0; i < 22; i++) neurons.push(new Neuron());
+
+function neuronLoop() {
+  nX.clearRect(0, 0, W, H);
+  const connDist = Math.min(W, H) * 0.28;
+  for (let i = 0; i < neurons.length; i++) {
+    for (let j = i+1; j < neurons.length; j++) {
+      const a = neurons[i], b = neurons[j];
+      const d = Math.hypot(a.x-b.x, a.y-b.y);
+      if (d < connDist) {
+        nX.save();
+        nX.globalAlpha = (1 - d/connDist) * 0.3;
+        nX.strokeStyle = a.color; nX.lineWidth = 1;
+        nX.shadowBlur = 5; nX.shadowColor = a.color;
+        nX.beginPath(); nX.moveTo(a.x, a.y); nX.lineTo(b.x, b.y); nX.stroke();
+        nX.restore();
+      }
+    }
+  }
+  if (Math.random() < 0.035 && signals.length < 18) {
+    const a = neurons[Math.floor(Math.random()*neurons.length)];
+    const b = neurons[Math.floor(Math.random()*neurons.length)];
+    if (a !== b && Math.hypot(a.x-b.x, a.y-b.y) < Math.min(W,H)*0.28)
+      signals.push(new Signal(a, b));
+  }
+  neurons.forEach(n => { n.update(); n.draw(); });
+  signals = signals.filter(s => !s.done);
+  signals.forEach(s => { s.update(); s.draw(); });
+  requestAnimationFrame(neuronLoop);
+}
+neuronLoop();
+
+// ══════════════════════════════════════════════════
+// FIREWORKS ENGINE
+// ══════════════════════════════════════════════════
+let parts = [];
+let audioCtx = null;
+
+function getAC() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  return audioCtx;
+}
+
+function boom(vol = 0.35) {
+  try {
+    const ac = getAC();
+    const buf = ac.createBuffer(1, ac.sampleRate * 0.7, ac.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i=0; i<d.length; i++) d[i] = (Math.random()*2-1) * Math.exp(-i/(ac.sampleRate*0.07));
+    const src = ac.createBufferSource(); src.buffer = buf;
+    const g = ac.createGain();
+    g.gain.setValueAtTime(vol, ac.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime+0.6);
+    const lp = ac.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=500;
+    src.connect(lp); lp.connect(g); g.connect(ac.destination); src.start();
+    [0.05,0.1,0.18,0.26,0.35,0.45,0.55].forEach((delay,i) => {
+      const osc = ac.createOscillator();
+      const og = ac.createGain();
+      osc.connect(og); og.connect(ac.destination);
+      osc.frequency.value = 500 + Math.random()*1400;
+      osc.type = ['sine','triangle'][i%2];
+      og.gain.setValueAtTime(0.06, ac.currentTime+delay);
+      og.gain.exponentialRampToValueAtTime(0.001, ac.currentTime+delay+0.22);
+      osc.start(ac.currentTime+delay); osc.stop(ac.currentTime+delay+0.25);
+    });
+  } catch(e) {}
+}
+
+class Particle {
+  constructor(x, y, color) {
+    this.x = x; this.y = y; this.color = color;
+    const ang = Math.random()*Math.PI*2, spd = 2 + Math.random()*9;
+    this.vx = Math.cos(ang)*spd; this.vy = Math.sin(ang)*spd;
+    this.life = 1; this.decay = 0.012 + Math.random()*0.018;
+    this.r = 2 + Math.random()*4;
+    this.isHeart = Math.random() < 0.25;
+    this.rot = Math.random()*Math.PI*2;
+  }
+  update() {
+    this.x += this.vx; this.y += this.vy;
+    this.vy += 0.13; this.vx *= 0.985;
+    this.life -= this.decay;
+  }
+  draw() {
+    fX.save();
+    fX.globalAlpha = Math.max(0, this.life);
+    fX.shadowBlur = 9; fX.shadowColor = this.color; fX.fillStyle = this.color;
+    if (this.isHeart) {
+      fX.translate(this.x, this.y); fX.rotate(this.rot);
+      drawHeart(fX, 0, 0, this.r*2);
+    } else {
+      fX.beginPath(); fX.arc(this.x, this.y, this.r, 0, Math.PI*2);
+    }
+    fX.fill(); fX.restore();
+  }
+}
+
+function firework(x, y) {
+  const pal = ['#ff69b4','#ffd700','#ff1493','#c084fc','#00ffff','#ff6b35','#7fff00','#fb7185'];
+  const c1 = pal[Math.floor(Math.random()*pal.length)];
+  const c2 = pal[Math.floor(Math.random()*pal.length)];
+  for (let i=0; i<55+Math.floor(Math.random()*35); i++)
+    parts.push(new Particle(x, y, Math.random()<0.5?c1:c2));
+  boom(0.25 + Math.random()*0.2);
+  if (IS_BDAY && neurons.length < 38) neurons.push(new Neuron(x, y));
+  ripple(x, y);
+}
+
+function fwLoop() {
+  fX.clearRect(0, 0, W, H);
+  parts = parts.filter(p => p.life > 0);
+  parts.forEach(p => { p.update(); p.draw(); });
+  requestAnimationFrame(fwLoop);
+}
+fwLoop();
+
+document.addEventListener('click', e => {
+  if (!IS_BDAY) return;
+  if (e.target.closest('.overlay') || e.target.closest('.tasks-hud')) return;
+  if (e.target.closest('#tyScreen')) return;
+  firework(e.clientX, e.clientY);
+});
+
+function ripple(x, y) {
+  const el = document.createElement('div');
+  el.className = 'ripple';
+  el.style.cssText = `left:${x}px;top:${y}px;width:8px;height:8px`;
+  document.body.appendChild(el); setTimeout(()=>el.remove(), 800);
+}
+
+function floatParticle() {
+  const el = document.createElement('div');
+  el.className = 'particle';
+  el.textContent = ['💖','✨','🌸','💫','⭐','🎀','💕'][Math.floor(Math.random()*7)];
+  el.style.left = Math.random()*100+'vw';
+  el.style.animationDuration = (6+Math.random()*8)+'s';
+  el.style.fontSize = (12+Math.random()*16)+'px';
+  document.body.appendChild(el);
+  setTimeout(()=>el.remove(), 14000);
+}
+if (IS_BDAY) setInterval(floatParticle, 800);
+
+function startBdayMode() {
+  setInterval(()=>{
+    if (document.querySelector('.overlay.open')) return;
+    firework(Math.random()*W, Math.random()*H*0.55);
+  }, 3000);
+}
+
+// ══════════════════════════════════════════════════
+// TASK SYSTEM
+// ══════════════════════════════════════════════════
+const done = [false,false,false,false,false];
+
+function completeTask(idx) {
+  if (done[idx]) return;
+  done[idx] = true;
+  document.getElementById('tbtn'+idx).classList.add('done');
+  updateProgress();
+  burst('🎉 Task Complete!');
+  for(let i=0;i<5;i++) setTimeout(()=>firework(Math.random()*W, Math.random()*H*0.6), i*180);
+  if (done.every(Boolean)) setTimeout(showThankyou, 2200);
+}
+
+function updateProgress() {
+  const n = done.filter(Boolean).length;
+  document.getElementById('progFill').style.width = (n/5*100)+'%';
+  document.getElementById('progLabel').textContent = n+' / 5 Tasks Complete'+(n===5?' 🎉':'');
+}
+
+function openOverlay(id) { document.getElementById(id).classList.add('open'); }
+function closeOverlay(id) { document.getElementById(id).classList.remove('open'); }
+
+function burst(txt) {
+  const el = document.createElement('div');
+  el.className = 'burst'; el.textContent = txt;
+  el.style.left = (10+Math.random()*80)+'%';
+  el.style.top  = (15+Math.random()*45)+'%';
+  document.body.appendChild(el);
+  setTimeout(()=>el.remove(), 1500);
+}
+
+function showThankyou() {
+  document.getElementById('tyScreen').style.display = 'flex';
+  for(let i=0;i<12;i++) setTimeout(()=>firework(Math.random()*W, Math.random()*H), i*220);
+}
+
+// ══════════════════════════════════════════════════
+// TASK 0 — BALLOONS
+// ══════════════════════════════════════════════════
+const BALLOONS = ['🎈','🎀','🎊','🪅','🌸'];
+let bPopped = 0, balloonsInited = false;
+
+function initBalloons() {
+  if (balloonsInited) return;
+  balloonsInited = true;
+  const grid = document.getElementById('balloonGrid');
+  BALLOONS.forEach((em, i) => {
+    const b = document.createElement('div');
+    b.className = 'balloon'; b.textContent = em;
+    b.style.animationDelay = (i*0.35)+'s';
+    b.onclick = () => {
+      if (b.classList.contains('popped')) return;
+      b.classList.add('popped'); bPopped++;
+      document.getElementById('bCount').textContent = bPopped;
+      burst('Pop! 💥'); boom(0.12);
+      if (bPopped >= 5) setTimeout(()=>{ completeTask(0); closeOverlay('ov0'); }, 600);
+    };
+    grid.appendChild(b);
+  });
+}
+
+// ══════════════════════════════════════════════════
+// TASK 1 — CANDLES
+// ══════════════════════════════════════════════════
+let cBlown = 0, candlesInited = false;
+
+function initCandles() {
+  if (candlesInited) return;
+  candlesInited = true;
+  const row = document.getElementById('candleRow');
+  for (let i=0; i<6; i++) {
+    const c = document.createElement('div');
+    c.className = 'candle'; c.textContent = '🕯️';
+    c.onclick = () => {
+      if (c.classList.contains('out')) return;
+      c.classList.add('out'); cBlown++;
+      document.getElementById('cCount').textContent = cBlown;
+      tone(280, 0.06, 0.3); burst('Whoosh! 💨');
+      if (cBlown >= 6) setTimeout(()=>{ completeTask(1); closeOverlay('ov1'); }, 700);
+    };
+    row.appendChild(c);
+  }
+}
+
+function tone(f, vol, dur) {
+  try {
+    const ac = getAC();
+    const o = ac.createOscillator(); const g = ac.createGain();
+    o.connect(g); g.connect(ac.destination);
+    o.frequency.value = f; o.type = 'sine';
+    g.gain.setValueAtTime(vol, ac.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime+dur);
+    o.start(); o.stop(ac.currentTime+dur+0.05);
+  } catch(e){}
+}
+
+// ══════════════════════════════════════════════════
+// TASK 2 — GIFT
+// ══════════════════════════════════════════════════
+let giftOpened = false;
+
+function openGift() {
+  if (giftOpened) return;
+  giftOpened = true;
+  document.getElementById('giftEmoji').classList.add('opened');
+  boom(0.2);
+  for(let i=0;i<6;i++) setTimeout(()=>firework(Math.random()*W, Math.random()*H*0.5), i*140);
+  setTimeout(()=>{
+    document.getElementById('giftMsg').style.display='block';
+    burst('💌 A message from the heart!');
+    setTimeout(()=>{ completeTask(2); }, 2200);
+  }, 750);
+}
+
+// ══════════════════════════════════════════════════
+// TASK 3 — SHOOTING STAR
+// ══════════════════════════════════════════════════
+let starCaught = false, starTimeout = null, starRunning = false;
+
+function initStar() {
+  if (starCaught || starRunning) return;
+  starRunning = true; launchStar();
+}
+
+function launchStar() {
+  if (starCaught) return;
+  const arena = document.getElementById('starArena');
+  const old = arena.querySelector('.shooting-star');
+  if (old) old.remove();
+  const star = document.createElement('div');
+  star.className = 'shooting-star'; star.textContent = '⭐';
+  const startY = 10 + Math.random()*70;
+  const endY   = 10 + Math.random()*70;
+  const dur    = 2200 + Math.random()*1500;
+  star.style.cssText = `top:${startY}%;left:-60px;transition:left ${dur}ms linear,top ${dur}ms ease`;
+  arena.appendChild(star);
+  document.getElementById('starHint').textContent = '⭐ There it goes — click it now!';
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    star.style.left = 'calc(100% + 60px)';
+    star.style.top  = endY+'%';
+  }));
+  star.onclick = e => {
+    if (starCaught) return;
+    starCaught = true; clearTimeout(starTimeout);
+    e.stopPropagation();
+    star.style.transition = 'transform 0.4s,opacity 0.4s';
+    star.style.transform = 'scale(3.5)'; star.style.opacity = '0';
+    boom(0.22); firework(e.clientX, e.clientY);
+    burst('⭐ Wish Granted!');
+    document.getElementById('starStatus').textContent = '✨ You caught it! May your wish surely come true!';
+    document.getElementById('starHint').style.display = 'none';
+    setTimeout(()=>{ completeTask(3); closeOverlay('ov3'); }, 1300);
+  };
+  starTimeout = setTimeout(()=>{
+    if (!starCaught) {
+      document.getElementById('starHint').textContent = '💨 Missed it! Coming back again...';
+      setTimeout(launchStar, 1100);
+    }
+  }, dur+200);
+}
+
+// ══════════════════════════════════════════════════
+// TASK 4 — BIRTHDAY SONG
+// ══════════════════════════════════════════════════
+const SONG = [
+  [392,0.75],[392,0.25],[440,1],[392,1],[523,1],[494,2],
+  [392,0.75],[392,0.25],[440,1],[392,1],[587,1],[523,2],
+  [392,0.75],[392,0.25],[784,1],[659,1],[523,1],[494,1],[440,2],
+  [699,0.75],[699,0.25],[659,1],[523,1],[587,1],[523,2]
+];
+const SONG_WORDS = [
+  'Hap','py','Birth','day','to','You','~',
+  'Hap','py','Birth','day','to','You','~',
+  'Hap','py','Birth','day','dear','A','fi','ra','~',
+  'Hap','py','Birth','day','to','You','~'
+];
+const NOTE_ICONS = ['♩','♪','♫','♬','🎵','🎶'];
+let songPlaying = false, songDone = false;
+
+function playSong() {
+  if (songPlaying || songDone) return;
+  songPlaying = true;
+  const icon = document.getElementById('songIcon');
+  const fill = document.getElementById('songFill');
+  const notes = document.getElementById('songNotes');
+  const stat  = document.getElementById('songStatus');
+  icon.classList.add('playing');
+  stat.textContent = '🎵 Playing Happy Birthday for Afira...';
+  const ac = getAC();
+  const BPM = 100, BEAT = 60/BPM;
+  const totalSec = SONG.reduce((s,[,b])=>s+b,0) * BEAT;
+  const startT = ac.currentTime + 0.05;
+  let elapsed = 0;
+  SONG.forEach(([freq, beats]) => {
+    const dur = beats * BEAT;
+    const osc = ac.createOscillator();
+    const gain = ac.createGain();
+    const osc2 = ac.createOscillator();
+    const g2 = ac.createGain();
+    osc.connect(gain); osc2.connect(g2);
+    gain.connect(ac.destination); g2.connect(ac.destination);
+    osc.frequency.value = freq; osc.type = 'sine';
+    osc2.frequency.value = freq*2; osc2.type = 'sine';
+    const t = startT + elapsed;
+    gain.gain.setValueAtTime(0.001, t);
+    gain.gain.linearRampToValueAtTime(0.35, t+0.04);
+    gain.gain.setValueAtTime(0.3, t+dur-0.06);
+    gain.gain.linearRampToValueAtTime(0.001, t+dur);
+    g2.gain.setValueAtTime(0.001, t);
+    g2.gain.linearRampToValueAtTime(0.09, t+0.04);
+    g2.gain.linearRampToValueAtTime(0.001, t+dur);
+    osc.start(t); osc.stop(t+dur);
+    osc2.start(t); osc2.stop(t+dur);
+    elapsed += dur;
+  });
+  let lyricsElapsed = 0;
+  SONG.forEach(([,b], i) => {
+    setTimeout(()=>{
+      notes.textContent = NOTE_ICONS[i%NOTE_ICONS.length]+' '+(SONG_WORDS[i]||'')+' '+NOTE_ICONS[i%NOTE_ICONS.length];
+      burst(NOTE_ICONS[i%NOTE_ICONS.length]);
+    }, lyricsElapsed * 1000);
+    lyricsElapsed += b * BEAT;
+  });
+  const startMs = Date.now();
+  const progInt = setInterval(()=>{
+    const pct = Math.min(100, (Date.now()-startMs)/1000/totalSec*100);
+    fill.style.width = pct+'%';
+    if (pct >= 100) clearInterval(progInt);
+  }, 80);
+  setTimeout(()=>{
+    songDone = true; songPlaying = false;
+    icon.classList.remove('playing'); icon.textContent = '🎊';
+    stat.textContent = '🎉 Song complete! Happy Birthday Afira!';
+    notes.textContent = '🎊 🎉 🎂 🎊 🎉';
+    boom(0.3);
+    for(let i=0;i<8;i++) setTimeout(()=>firework(Math.random()*W, Math.random()*H*0.6), i*200);
+    setTimeout(()=>{ completeTask(4); }, 1800);
+  }, (totalSec + 0.5) * 1000);
+}
+</script>
+</body>
+</html>
